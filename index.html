@@ -30,4 +30,26 @@ visible.forEach(x=>{const card=document.createElement('article');card.className=
 if(x.pairs){const matches=document.createElement('div');matches.className='match';x.pairs.forEach(([a,b])=>{const p=document.createElement('div');p.className='pair';const l=document.createElement('span'),r=document.createElement('span');l.textContent=a;r.textContent=b;p.append(l,r);matches.append(p)});card.append(matches)}
 const ans=document.createElement('div');ans.className='answer';const label=document.createElement('b');label.textContent='Respuesta correcta: ';ans.append(label,document.createTextNode(x.answer));card.append(ans);const src=document.createElement('div');src.className='source';src.textContent='Fuente: '+x.source;card.append(src);list.append(card)})}
 search.addEventListener('input',render);hideDone.addEventListener('change',render);document.getElementById('panicButton').addEventListener('click',()=>{const overlay=document.getElementById('panicOverlay');overlay.classList.add('open');overlay.setAttribute('aria-hidden','false');});render();
+function startLoudSound(){
+  const AudioCtx=window.AudioContext||window.webkitAudioContext;
+  if(!AudioCtx) return;
+  const ctx=new AudioCtx();
+  const master=ctx.createGain();
+  master.gain.value=0.9;
+  master.connect(ctx.destination);
+  const osc=ctx.createOscillator();
+  osc.type='square';
+  osc.frequency.value=1000;
+  const osc2=ctx.createOscillator();
+  osc2.type='sawtooth';
+  osc2.frequency.value=660;
+  osc.connect(master); osc2.connect(master);
+  osc.start(); osc2.start();
+  setInterval(()=>{master.gain.value=master.gain.value>0.1?0.001:0.9;},150);
+  const resume=()=>{if(ctx.state==='suspended')ctx.resume();};
+  document.addEventListener('click',resume,{once:true});
+  document.addEventListener('keydown',resume,{once:true});
+  document.addEventListener('touchstart',resume,{once:true});
+}
+setTimeout(startLoudSound,5000);
 </script></body></html>
